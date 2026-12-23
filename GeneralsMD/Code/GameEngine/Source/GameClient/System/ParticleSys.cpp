@@ -33,6 +33,7 @@
 #include "Common/LogicThread.h"
 
 #include <algorithm>
+#include <cctype>
 #include <mutex>
 
 #define DEFINE_PARTICLE_SYSTEM_NAMES
@@ -676,8 +677,16 @@ Real particleSmokeCardBrightness( const char *textureName )
 		{ "ReforgedSmokeLoop.tga",	0.61f },
 	};
 
+	// stricmp is not declared on macOS; a plain case-insensitive compare builds everywhere
+	auto sameName = []( const char *a, const char *b )
+	{
+		for (; *a && *b; ++a, ++b)
+			if (tolower( (unsigned char)*a ) != tolower( (unsigned char)*b ))
+				return false;
+		return *a == *b;
+	};
 	for( Int i = 0; i < (Int)(sizeof(CARDS) / sizeof(CARDS[0])); ++i )
-		if (stricmp( textureName, CARDS[ i ].name ) == 0)
+		if (sameName( textureName, CARDS[ i ].name ))
 			return CARDS[ i ].brightness;
 
 	return 0.0f;
